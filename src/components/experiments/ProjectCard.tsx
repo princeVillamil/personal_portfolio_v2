@@ -56,6 +56,7 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
           fill
           className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
           sizes="(max-width: 768px) 100vw, 70vw"
+          priority
         />
 
         {/* Hover Overlay using Semantic Colors */}

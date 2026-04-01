@@ -19,7 +19,7 @@ export const projects: Project[] = [
     description:
       'A retrieval-augmented generation system built on the DFA Operations Manual. Ask natural-language questions and get precise answers sourced directly from the document.',
     tags: ['Python', 'VectorDB', 'OpenAI', 'Next.js'],
-    image: '/projects/rag-dfa.jpg',
+    image: '/projectImg/placeholderimg.jpg',
     githubUrl: 'https://github.com/yourusername/rag-dfa',
     featured: true,
   },
@@ -30,7 +30,7 @@ export const projects: Project[] = [
     description:
       'A cataloging and search platform for library resources with full-text search, faceted filters, and a clean reading-room aesthetic.',
     tags: ['Next.js', 'Express', 'PostgreSQL', 'TypeScript'],
-    image: '/projects/library-catalog.jpg',
+    image: '/projectImg/placeholderimg.jpg',
     githubUrl: 'https://github.com/yourusername/library-catalog',
   },
   {
@@ -40,7 +40,7 @@ export const projects: Project[] = [
     description:
       'An online seed map viewer that renders Minecraft world terrain from a seed string — biomes, structures, and spawn point, all in the browser.',
     tags: ['React', 'TypeScript', 'Node.js'],
-    image: '/projects/minecraft-seed.jpg',
+    image: '/projectImg/placeholderimg.jpg',
     liveUrl: 'https://yourproject.vercel.app',
     githubUrl: 'https://github.com/yourusername/seed-map',
   },
