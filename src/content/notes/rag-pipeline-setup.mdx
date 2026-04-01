@@ -1,0 +1,36 @@
+---
+title: Setting up a RAG pipeline with a PDF knowledge base
+date: '2024-11-15'
+excerpt: How I built a retrieval-augmented generation system using a government operations manual as the knowledge source.
+tags: ['Python', 'VectorDB', 'NLP']
+published: true
+---
+
+## Why RAG over fine-tuning
+
+Fine-tuning rewrites model weights — expensive, slow, and goes stale the moment the document updates.
+RAG keeps the model frozen and retrieves relevant chunks at query time.
+For a static document like an operations manual, RAG is almost always the right call.
+
+## The pipeline
+
+1. **Chunk the PDF** — split into overlapping 512-token windows
+2. **Embed each chunk** — OpenAI `text-embedding-3-small` works well
+3. **Store in a vector DB** — I used Chroma locally, Pinecone in prod
+4. **At query time** — embed the question, retrieve top-k chunks, stuff into prompt
+
+```python
+def retrieve(query: str, k: int = 4) -> list[str]:
+    query_embedding = embed(query)
+    results = collection.query(
+        query_embeddings=[query_embedding],
+        n_results=k
+    )
+    return results['documents'][0]
+```
+
+## What surprised me
+
+The chunk overlap matters more than chunk size.
+With 0% overlap, questions that straddle chunk boundaries return half-answers.
+With 20% overlap, retrieval quality jumped noticeably.

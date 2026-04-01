@@ -1,0 +1,39 @@
+---
+title: Building a Real-Time Leaderboard with FastAPI, Redis, and WebSockets
+date: '2026-03-30'
+excerpt: How I built a real-time leaderboard system that ingests live game data, stores history, and pushes instant updates to users.
+tags: ['FastAPI', 'Redis', 'System Design', 'React']
+published: true
+---
+
+## Why this project
+
+Most leaderboard systems are deceptively simple on the surface — just sort players by rank and display them.
+
+But once you add:
+- real-time updates  
+- historical tracking  
+- fast reads at scale  
+
+…it quickly becomes a **systems design problem**, not just a CRUD app.
+
+I built this project to explore how production systems handle:
+- high-frequency data ingestion  
+- low-latency reads  
+- real-time client updates  
+
+---
+
+## What it does
+
+- **Live leaderboard** — top players per region, refreshed every 5 minutes  
+- **Rank history** — track how a player’s rank changes over time  
+- **Hero stats** — see which heroes top players use  
+- **Real-time updates** — browser updates instantly via WebSockets  
+- **Multi-region support** — NA, EU, Asia, etc.  
+
+---
+
+## The architecture
+
+Instead of a simple request-response app, this system is split into **write-heavy and read-heavy paths**.

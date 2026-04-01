@@ -1,34 +1,16 @@
-// import { dirname } from "path"
-// import { fileURLToPath } from "url"
-// import { FlatCompat } from "@eslint/eslintrc"
-// import prettier from "eslint-config-prettier"
+import nextPlugin from "@next/eslint-plugin-next"
+import tsPlugin from "@typescript-eslint/eslint-plugin"
+import tsParser from "@typescript-eslint/parser"
 
-// const __filename = fileURLToPath(import.meta.url)
-// const __dirname = dirname(__filename)
-// const compat = new FlatCompat({ baseDirectory: __dirname })
-
-// const eslintConfig = [
-//   ...compat.extends("next/core-web-vitals", "next/typescript"),
-//   prettier,  // ← import directly, NOT through compat.extends()
-// ]
-
-// export default eslintConfig
-
-import { dirname } from "path"
-import { fileURLToPath } from "url"
-import prettier from "eslint-config-prettier"
-
-const __filename = fileURLToPath(import.meta.url)
-const __dirname = dirname(__filename)
-
-/** @type {import("eslint").Linter.Config[]} */
-const eslintConfig = [
-  {
-    ignores: [".next/**", "out/**", "build/**", "next-env.d.ts"],
-  },
+export default [
   {
     files: ["**/*.{ts,tsx,js,jsx}"],
+    plugins: {
+      "@next/next": nextPlugin,
+      "@typescript-eslint": tsPlugin,
+    },
     languageOptions: {
+      parser: tsParser,
       parserOptions: {
         ecmaVersion: "latest",
         sourceType: "module",
@@ -36,12 +18,21 @@ const eslintConfig = [
       },
     },
     rules: {
-      "no-unused-vars": "warn",
+      ...nextPlugin.configs.recommended.rules,
+      ...nextPlugin.configs["core-web-vitals"].rules,
+      ...tsPlugin.configs.recommended.rules,
+      "@typescript-eslint/no-unused-vars": [
+        "warn",
+        { 
+          "argsIgnorePattern": "^_",
+          "varsIgnorePattern": "^_",
+          "caughtErrorsIgnorePattern": "^_"
+        }
+      ],
       "no-console": "warn",
-      "prefer-const": "error",
     },
   },
-  prettier,
+  {
+    ignores: [".next/**", "node_modules/**"]
+  }
 ]
-
-export default eslintConfig
