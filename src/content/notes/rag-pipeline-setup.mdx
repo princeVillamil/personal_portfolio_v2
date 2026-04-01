@@ -1,36 +1,74 @@
 ---
-title: Setting up a RAG pipeline with a PDF knowledge base
-date: '2024-11-15'
-excerpt: How I built a retrieval-augmented generation system using a government operations manual as the knowledge source.
-tags: ['Python', 'VectorDB', 'NLP']
+title: Designing a Fully Local RAG System for PDF Manuals
+date: '2026-02-15'
+excerpt: 'An academic evaluation of a lightweight, private RAG pipeline using Phi-3 and BGE embeddings on institutional data.'
+tags: ['Python', 'NLP', 'RAG', 'Phi-3-mini-4k', 'FAISS', 'BGE-large-en-v1.5']
 published: true
 ---
 
-## Why RAG over fine-tuning
+---
 
-Fine-tuning rewrites model weights — expensive, slow, and goes stale the moment the document updates.
-RAG keeps the model frozen and retrieves relevant chunks at query time.
-For a static document like an operations manual, RAG is almost always the right call.
+## Project Overview: Local Lightweight RAG
+This project, developed at **Mapúa University**, focuses on building a Retrieval-Augmented Generation (RAG) system that runs entirely on local hardware. Unlike most AI assistants that send your data to the cloud (like OpenAI or Anthropic), this system keeps everything on-device, specifically designed to answer questions from the **DFA Home Office Operations Manual**. 
 
-## The pipeline
+The core challenge was balancing **accuracy** and **speed**. By comparing different embedding models, the team discovered that while smaller models are faster, "large" embeddings are necessary to understand messy, real-world queries (like text-speak or abbreviations).
 
-1. **Chunk the PDF** — split into overlapping 512-token windows
-2. **Embed each chunk** — OpenAI `text-embedding-3-small` works well
-3. **Store in a vector DB** — I used Chroma locally, Pinecone in prod
-4. **At query time** — embed the question, retrieve top-k chunks, stuff into prompt
+### The Toolbelt
+* **LLM:** `Phi-3-mini-4k-instruct` (Microsoft’s lightweight powerhouse).
+* **Embeddings:** `BGE-large-en-v1.5` (for high-accuracy semantic search).
+* **Vector Database:** `FAISS` (Facebook AI Similarity Search).
+* **Orchestration:** `Python`, `pypdf` for ingestion, and `Regex` for text cleaning.
+
+---
+
+## The Core Objective
+Standard LLMs suffer from "Knowledge Cutoff" and "Hallucinations." We built a system that grounds a model's answers in a specific, closed-corpus PDF (DFA Operations Manual) to ensure that every claim made by the AI can be traced back to a specific page and paragraph.
+
+
+
+## The Architecture Pipeline
+The system follows a modular four-stage process:
+
+1.  **Ingestion:** PDF text extraction using `pypdf`.
+2.  **Chunking:** Splitting text into **600-character** segments with a **100-character overlap** to prevent losing context at the edges.
+3.  **Retrieval:** Using **FAISS** with an Inner Product index to find the top 3 most relevant chunks.
+4.  **Generation:** A strict "system prompt" forces the `Phi-3-mini` model to only use the provided context.
 
 ```python
-def retrieve(query: str, k: int = 4) -> list[str]:
-    query_embedding = embed(query)
-    results = collection.query(
-        query_embeddings=[query_embedding],
-        n_results=k
-    )
-    return results['documents'][0]
+# The 'Strict Grounding' Prompt Template
+prompt = """
+<|system|>
+You are a strict question-answering assistant.
+Answer using ONLY the provided context.
+If information is missing, respond: "I don't know based on the provided PDFs."
+<|end|>
+<|user|>
+Context: {retrieved_chunks}
+Question: {user_query}
+<|end|>
+"""
 ```
 
-## What surprised me
+## Critical Findings: The Accuracy-Latency Tradeoff
 
-The chunk overlap matters more than chunk size.
-With 0% overlap, questions that straddle chunk boundaries return half-answers.
-With 20% overlap, retrieval quality jumped noticeably.
+Our evaluation compared two embedding models. The results highlight the "cost" of accuracy in a local environment:
+
+| Metric | MiniLM (Lightweight) | BGE-Large (Final) |
+| :--- | :--- | :--- |
+| **Recall@K** | 0.29 (Struggles with slang) | **1.00** (Perfect retrieval) |
+| **Faithfulness** | 0.36 | **1.00** (Zero Hallucination) |
+| **Avg Latency** | **1.44 seconds** | 73.41 seconds |
+
+### Why BGE-Large Won
+While **MiniLM** was nearly instant, it failed to understand queries with typos or abbreviations (e.g., "What are the 3 fndmntl plcy pillars?"). **BGE-Large** maintained a 100% recall rate across all phrasing variations, making it the only viable choice for frontline personnel who might use informal language.
+
+
+
+## Safety Features: Guardrails
+To prevent the model from guessing when it doesn't have the answer, we implemented a **Similarity Guardrail** set at **0.45**. If the search results aren't relevant enough, the system triggers a fallback response instead of risking a hallucination.
+
+## Future Optimization
+The project establishes a baseline for institutional AI. Future iterations will focus on:
+* **Reranking:** To improve Precision@K.
+* **Quantization:** To bring that 73-second latency down without losing the 100% recall.
+

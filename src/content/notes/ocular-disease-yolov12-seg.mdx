@@ -1,0 +1,161 @@
+---
+title: 'Classifying and Segmenting Multiple Ocular Diseases Using Deep Learning on Retinal Images'
+date: '2025-03-10'
+excerpt: 'How we built a YOLOv12-based system to simultaneously detect and segment ocular diseases from retinal fundus images using a custom-curated dataset.'
+tags: ['Python', 'Deep Learning', 'Computer Vision', 'YOLO']
+published: true
+---
+
+## Why this project
+
+Retinal diseases like AMD, cataract, and pathologic myopia often progress silently. Early detection usually depends on manual interpretation of fundus images, which is slow and subjective.
+
+We wanted to explore whether a single deep learning model could **both classify and segment multiple ocular diseases in real time**, while maintaining strong accuracy and generalization.
+
+Instead of separating detection and segmentation into different systems, we leaned into a unified approach using YOLOv12 with segmentation capabilities.
+
+> **Note:** This research was formally presented and published in the proceedings of the **International Conference on Intelligent Sustainable Systems (ICISS)**, an IEEE-affiliated conference.
+
+## Framing the problem
+
+The goal wasn’t just classification — it was:
+
+- Detect disease regions in retinal images  
+- Segment clinically relevant structures (lesions, artifacts, etc.)  
+- Classify across multiple ocular conditions  
+- Keep inference fast enough for real-world screening  
+
+We focused on three classes:
+
+- Age-related Macular Degeneration (AMD)
+- Pathologic Myopia (PPA regions)
+- Cataract (blur artifacts)
+
+## Building the dataset
+
+We didn’t rely on a single dataset. Instead, we combined multiple public sources (Kaggle + Mendeley) into a unified dataset (~3,000 images).
+
+Then we:
+
+- Filtered out unrelated diseases to keep the task focused  
+- Standardized labels into the three target classes  
+- Balanced the dataset across classes  
+- Manually annotated images with:
+  - Bounding boxes  
+  - Pixel-level segmentation masks  
+
+This annotation step was one of the most time-consuming parts, but it was necessary since most datasets only provided image-level labels.
+
+We ended up defining:
+- AMD → lesions like Drusen, Exudates, Geographic Atrophy  
+- Myopia → Peripapillary Atrophy (PPA) regions  
+- Cataract → blur/opacity regions affecting image clarity  
+
+## The model choice: why YOLOv12-seg
+
+We chose YOLOv12-seg because it combines:
+
+- Object detection  
+- Instance segmentation  
+- Multi-scale feature extraction  
+- Real-time inference capability  
+
+Unlike encoder-decoder models (e.g., U-Net), YOLO-style architectures allow us to avoid a two-stage pipeline while still maintaining strong performance.
+
+The architecture includes:
+- Backbone → feature extraction  
+- Neck → multi-scale feature fusion (FPN/PAN style)  
+- Head → decoupled outputs for classification, bounding boxes, and masks  
+
+## Training setup
+
+We trained the model using transfer learning from a pretrained YOLO checkpoint to accelerate convergence.
+
+Key training decisions:
+
+- Input size: 800×800 (to preserve retinal detail)  
+- Batch size: 8 (GPU-constrained)  
+- Epochs: up to 1000 with early stopping  
+- Learning rate: tuned for stable convergence  
+- Augmentations:
+  - Mosaic
+  - Copy-paste
+  - Scaling  
+
+These augmentations helped simulate variations in lighting, contrast, and structure that occur in real-world retinal scans.
+
+## What the training looked like
+
+During training, we monitored:
+
+- Precision / Recall  
+- mAP@0.5  
+- mAP@0.5:0.95  
+- Loss curves (box, classification, segmentation)  
+
+What stood out was how smoothly the model converged. Both detection and segmentation heads improved in parallel, which suggested the architecture was learning shared representations effectively.
+
+## Results
+
+On the held-out test set, the model achieved:
+
+- mAP@0.5: **0.93**
+- mAP@0.5:0.95: **0.767**
+- Precision: **0.81**
+- Recall: **0.79**
+- Mean IoU: **0.75**
+
+Per-class performance showed:
+
+- AMD performed best (clear lesion patterns)
+- Myopia remained strong despite irregular regions
+- Cataract was slightly weaker due to blur and low contrast
+
+Overall, the model maintained a good balance between sensitivity and precision, which is important in medical screening contexts.
+
+## Comparing against baselines
+
+We compared YOLOv12-seg against:
+
+- U-Net  
+- Mask R-CNN  
+
+While U-Net produced high-quality segmentation masks, it was slower and less suited for real-time use. Mask R-CNN improved localization but added computational overhead.
+
+YOLOv12-seg provided:
+
+- Better overall mAP  
+- Faster inference  
+- Simpler, unified pipeline  
+
+This made it more practical for deployment scenarios.
+
+## What I learned
+
+A few things became clear while working through this:
+
+- Annotation quality matters as much as model choice  
+- Multi-task learning (detection + segmentation) works well when the architecture supports shared features  
+- Medical imaging tasks benefit heavily from careful preprocessing and augmentation  
+- Some classes are inherently harder (e.g., cataracts due to low contrast), regardless of model improvements  
+
+## Limitations
+
+- Limited dataset diversity introduces domain shift risks  
+- Some overlap between disease regions can confuse the model  
+- Cataract cases remain challenging due to visual ambiguity  
+- External validation on unseen datasets would strengthen generalization claims  
+
+## Where this could go next
+
+- External validation on independent datasets  
+- Adding more ocular diseases (e.g., diabetic retinopathy)  
+- Incorporating explainability methods (e.g., Grad-CAM)  
+- Running ablation studies to isolate the impact of custom modules  
+- Improving robustness under domain shifts  
+
+## Final thoughts
+
+This project showed that a single YOLO-based architecture can effectively handle both classification and segmentation in a medical imaging context.
+
+The combination of attention-enhanced feature extraction, transfer learning, and carefully curated annotations made it possible to build a system that is both accurate and efficient enough for real-time ophthalmic screening scenarios.

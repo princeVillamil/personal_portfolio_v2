@@ -287,12 +287,18 @@ function QuadrantContent({
 /* ─── Contact quadrant ─────────────────────────────────────────────── */
 function ContactQuadrant() {
   const contacts = [
-    { label: 'jeffrey@example.com', href: 'mailto:jeffrey@example.com' },
     {
-      label: 'github.com/yourusername',
-      href: 'https://github.com/yourusername',
+      label: 'jeffreyvillamilwork@gmail.com',
+      href: 'mailto:jeffreyvillamilwork@gmail.com',
     },
-    { label: 'x.com/yourusername', href: 'https://x.com/yourusername' },
+    {
+      label: 'github.com/princeVillamil',
+      href: 'https://github.com/princeVillamil',
+    },
+    {
+      label: 'linkedin.com/in/princevillamil',
+      href: 'https://my.linkedin.com/in/princevillamil',
+    },
   ]
 
   return (

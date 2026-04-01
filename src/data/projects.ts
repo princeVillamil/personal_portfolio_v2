@@ -2,6 +2,17 @@ import type { Project } from '@/types/project'
 
 export const projects: Project[] = [
   {
+    id: 'stat_track',
+    year: 2026,
+    title: 'Deadlock Leaderboard',
+    description:
+      'A real-time full-stack leaderboard system that ingests live game data, tracks player rank history, and delivers instant updates with high-performance caching and scalable backend architecture.',
+    tags: ['React', 'TypeScript', 'Docker', 'FastAPI', 'PostgreSQL', 'redis'],
+    image: '/projectImg/deadlockleaderboard.png',
+    liveUrl: '',
+    githubUrl: 'https://github.com/princeVillamil/stat_track',
+  },
+  {
     id: 'rag-dfa',
     year: 2024,
     title: 'DFA Operations RAG System',
@@ -29,17 +40,6 @@ export const projects: Project[] = [
     description:
       'An online seed map viewer that renders Minecraft world terrain from a seed string — biomes, structures, and spawn point, all in the browser.',
     tags: ['React', 'TypeScript', 'Node.js'],
-    image: '/projects/minecraft-seed.jpg',
-    liveUrl: 'https://yourproject.vercel.app',
-    githubUrl: 'https://github.com/yourusername/seed-map',
-  },
-  {
-    id: 'stat_track',
-    year: 2026,
-    title: 'Deadlock Leaderboard',
-    description:
-      'A real-time full-stack leaderboard system that ingests live game data, tracks player rank history, and delivers instant updates with high-performance caching and scalable backend architecture.',
-    tags: ['React', 'TypeScript', 'Node.js', 'redis'],
     image: '/projects/minecraft-seed.jpg',
     liveUrl: 'https://yourproject.vercel.app',
     githubUrl: 'https://github.com/yourusername/seed-map',

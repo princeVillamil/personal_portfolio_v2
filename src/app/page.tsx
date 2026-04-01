@@ -11,7 +11,10 @@ import { InitialLoader } from '@/components/ui/InitialLoader'
 
 const SceneCanvas = dynamic(
   () => import('@/components/three/SceneCanvas').then((m) => m.SceneCanvas),
-  { ssr: false }
+  {
+    ssr: false,
+    loading: () => <div className="absolute inset-0 bg-[#B0BAC9]" />,
+  }
 )
 
 export default function Home() {

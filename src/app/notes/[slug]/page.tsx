@@ -8,6 +8,25 @@ export async function generateStaticParams() {
   return notes.map((n) => ({ slug: n.slug }))
 }
 
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>
+}) {
+  const { slug } = await params
+  const note = getNoteBySlug(slug)
+  if (!note) return {}
+  //const { frontmatter } = await renderMDX(note.content)
+  return {
+    title: note.frontmatter.title,
+    description: note.frontmatter.excerpt,
+    openGraph: {
+      title: note.frontmatter.title,
+      description: note.frontmatter.excerpt,
+    },
+  }
+}
+
 export default async function NotePage({
   params,
 }: {
@@ -18,7 +37,7 @@ export default async function NotePage({
   if (!note) notFound()
 
   const { content } = await renderMDX(note.content)
-  // console.log(note.frontmatter)
+  console.log(note.frontmatter)
 
   return (
     <main className="max-w-[1200px] mx-auto min-h-screen pt-24 pb-24">
@@ -27,7 +46,7 @@ export default async function NotePage({
           href="/notes"
           className="text-caption tracking-widest uppercase text-text-muted hover:text-text transition-colors mb-8 inline-block"
         >
-          ← Notes
+          ← Prince Jeffrey Villamil - Notes
         </Link>
         <div className="flex gap-3 items-center mb-4">
           {/* <span className='text-caption text-text-faint tracking-widest uppercase'>{frontmatter.date}</span> */}

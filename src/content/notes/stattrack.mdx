@@ -1,39 +1,59 @@
 ---
-title: Building a Real-Time Leaderboard with FastAPI, Redis, and WebSockets
-date: '2026-03-30'
-excerpt: How I built a real-time leaderboard system that ingests live game data, stores history, and pushes instant updates to users.
-tags: ['FastAPI', 'Redis', 'System Design', 'React']
+title: Building a Real-Time Deadlock Leaderboard
+date: '2026-03-26'
+excerpt: 'How I architected a high-performance gaming dashboard using FastAPI, Redis sorted sets, and WebSockets.'
+tags: ['FastAPI', 'Redis', 'PostgreSQL', 'React', 'Full-Stack']
 published: true
 ---
 
-## Why this project
+## The "Real-Time" Challenge
 
-Most leaderboard systems are deceptively simple on the surface — just sort players by rank and display them.
+The biggest hurdle wasn't fetching the data—it was the read/write contention. If I simply queried PostgreSQL every time a user refreshed the page, the `ORDER BY` on thousands of rows would eventually crawl to a halt.
 
-But once you add:
-- real-time updates  
-- historical tracking  
-- fast reads at scale  
+I solved this by implementing a **CQRS (Command Query Responsibility Segregation)** pattern. Celery handles the heavy lifting of writing to the database, while FastAPI reads almost exclusively from Redis.
 
-…it quickly becomes a **systems design problem**, not just a CRUD app.
 
-I built this project to explore how production systems handle:
-- high-frequency data ingestion  
-- low-latency reads  
-- real-time client updates  
 
----
+## The Architecture
 
-## What it does
+The system relies on a "Speed Layer" using **Redis Sorted Sets**. Instead of calculating ranks on the fly, I use `ZADD` to store player scores. This allows for $O(\log N)$ rank lookups, making the leaderboard feel instantaneous even as the player base grows.
 
-- **Live leaderboard** — top players per region, refreshed every 5 minutes  
-- **Rank history** — track how a player’s rank changes over time  
-- **Hero stats** — see which heroes top players use  
-- **Real-time updates** — browser updates instantly via WebSockets  
-- **Multi-region support** — NA, EU, Asia, etc.  
+```python
+# How we update the speed layer in the Celery task
+async def update_redis_leaderboard(region: str, player_data: list):
+    pipe = redis.pipeline()
+    for player in player_data:
+        # ZADD stores the member (name) and score (rank/points)
+        pipe.zadd(f"leaderboard:{region}", {player.name: player.score})
+    await pipe.execute()
+```
 
----
+## Why WebSockets?
 
-## The architecture
+Polling is a relic of the past. To make the dashboard feel like a live "war room," I used **Redis Pub/Sub** to bridge the gap between my background workers and the connected users. 
 
-Instead of a simple request-response app, this system is split into **write-heavy and read-heavy paths**.
+When Celery finishes a refresh cycle, it drops a message into a Redis channel. My FastAPI WebSocket handlers are subscribed to that channel and immediately push a `leaderboard_updated` event to the React frontend.
+
+## The Tech Stack
+
+### Backend
+- **FastAPI**: For the async muscle.
+- **Celery & Beat**: The heartbeat of the system, fetching data every 5 minutes.
+- **PostgreSQL**: The source of truth for rank history (so we can graph those sweet MMR gains).
+- **Redis**: Doing triple duty as a cache, a sorted set for ranking, and a message broker.
+
+### Frontend
+- **React + TanStack Query**: Handles the REST state and automatic caching.
+- **Recharts**: To visualize player progression over time.
+- **TailwindCSS**: For that dark, gritty "Deadlock" aesthetic.
+
+## Lessons Learned
+
+The most surprising takeaway was that **data normalization** is a double-edged sword in gaming stats. While I wanted a clean schema, the unreliable nature of `account_ids` from the API forced me to lean on `account_name` as a primary identifier—a risky move in most apps, but a necessary pivot when working with early-access game APIs.
+
+
+
+## What's Next?
+
+I’m looking into implementing **Optimistic Updates** on the frontend. Currently, there’s a tiny lag between a WebSocket event and the UI refresh. By merging the WebSocket payload directly into the TanStack Query cache, I can make the UI feel even snappier.
+
